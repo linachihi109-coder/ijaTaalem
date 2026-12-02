@@ -17,8 +17,6 @@ Projet de L2-CS, ISI, Université Tunis El Manar (2026/2027), réalisé par **Li
 | Tuteur | Déclarer ses matières et disponibilités, accepter ou refuser, terminer une séance, consulter ses points et son badge |
 | Administrateur | Gérer les matières, supprimer un compte |
 
-Le détail de chaque page et de chaque règle est dans [`docs/GUIDE_FONCTIONNALITES.md`](docs/GUIDE_FONCTIONNALITES.md).
-
 ## Aperçu
 
 | Accueil | Tuteurs |
