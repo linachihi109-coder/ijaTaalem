@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block titre %}Administration, ijaTaalem{% endblock %}
+{% block body %}
+<section class="pagehead"><div class="container"><h1>Administration</h1><p>Gérer les matières et les comptes de la plateforme.</p></div></section>
+<section class="pb-5"><div class="container"><div class="row g-3">
+<div class="col-lg-6"><div class="panel"><h2>Matières</h2>
+{% for m in matieres %}<form method="post" action="{{ url_for('admin_suppr_matiere', mid=m.id) }}" class="item">
+<div class="ico mb-0" style="width:40px;height:40px;font-size:1.2rem">{{ m.icone }}</div><div class="info"><b>{{ m.nom }}</b><small>{{ m.tuteurs|length }} tuteur{{ 's' if m.tuteurs|length > 1 }}</small></div>
+<button class="btn-danger2">Supprimer</button></form>{% endfor %}
+<form method="post" action="{{ url_for('admin_matiere') }}" class="d-flex gap-2 mt-3">
+<input name="icone" class="form-control" style="width:80px" placeholder="📘"><input name="nom" class="form-control" placeholder="Nouvelle matière" required><button class="btn-p btn-sm2">Ajouter</button></form></div></div>
+<div class="col-lg-6"><div class="panel"><h2>Comptes étudiants</h2>
+{% for u in users %}<form method="post" action="{{ url_for('admin_suppr_user', uid=u.id) }}" class="item">
+<div class="avatar av-{{ u.id % 6 }}" style="width:40px;height:40px;font-size:1rem">{{ u.nom[0] }}</div><div class="info"><b>{{ u.nom }}</b><small>{{ u.email }}</small></div>
+<button class="btn-danger2" onclick="return confirm('Supprimer ce compte ?')">Supprimer</button></form>{% else %}<p class="empty">Aucun compte.</p>{% endfor %}</div></div>
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block titre %}{{ 'Inscription' if mode == 'inscription' else 'Connexion' }}, ijaTaalem{% endblock %}
+{% block body %}
+<div class="auth"><div class="container"><div class="auth-card">
+<div class="auth-side"><h2>{{ 'Rejoignez ijaTaalem' if mode == 'inscription' else 'Content de vous revoir' }}</h2>
+<p>{{ "Créez votre compte pour demander de l'aide ou aider d'autres étudiants." if mode == 'inscription' else 'Retrouvez vos demandes, vos séances et votre progression.' }}</p>
+<ul><li>⚡ Aide rapide sur votre créneau</li><li>📅 Séances sans conflit d'horaires</li><li>🏅 Points et badges pour les tuteurs</li></ul></div>
+<div class="auth-form"><h1>{{ 'Créer un compte' if mode == 'inscription' else 'Connexion' }}</h1>
+<p class="text-muted">{% if mode == 'inscription' %}Déjà inscrit ? <a href="{{ url_for('connexion') }}">Connectez-vous</a>.{% else %}Pas de compte ? <a href="{{ url_for('inscription') }}">Inscrivez-vous</a>.{% endif %}</p>
+<form method="post" class="vstack gap-3">
+{% if mode == 'inscription' %}<div><label class="form-label fw-semibold" for="nom">Nom complet</label><input id="nom" name="nom" class="form-control" placeholder="Nom complet" required></div>{% endif %}
+<div><label class="form-label fw-semibold" for="email">Adresse e-mail</label><input id="email" type="email" name="email" class="form-control" placeholder="E-mail" required></div>
+<div><label class="form-label fw-semibold" for="mdp">Mot de passe</label><input id="mdp" type="password" name="mdp" class="form-control" placeholder="Mot de passe (6 caractères min.)" required></div>
+<button class="btn-p">{{ "S'inscrire" if mode == 'inscription' else 'Se connecter' }}</button></form></div>
+</div></div></div>
+{% endblock %}

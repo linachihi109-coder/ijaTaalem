@@ -1,0 +1,78 @@
+{% extends 'base.html' %}{% block body %}
+<section class="hero"><div class="container"><div class="row align-items-center g-5">
+<div class="col-lg-6">
+<span class="pill">🎓 Entraide entre étudiants de l'ISI</span>
+<h1>Apprenez ensemble.<br>Progressez à votre rythme.<br><span class="hl">Réussissez vos examens.</span></h1>
+<p class="lead">Trouvez un tuteur libre sur votre créneau, demandez une séance en quelques clics, puis évaluez l'aide reçue.</p>
+<div class="d-flex gap-2 flex-wrap"><a class="btn-p" href="{{ url_for('tuteurs') }}">Trouver un tuteur</a><a class="btn-o" href="#comment">Comment ça marche</a></div>
+<div class="proof"><div class="avatars">{% for t in top[:4] %}<div class="avatar av-{{ t.id % 6 }}">{{ t.nom[0] }}</div>{% endfor %}</div>
+<span>{{ nb_tuteurs }} tuteurs prêts à vous aider</span></div>
+</div>
+<div class="col-lg-5 ms-auto"><div class="quick"><h5>⚡ Aide rapide</h5>
+<form action="{{ url_for('tuteurs') }}" class="vstack gap-2">
+<select name="matiere_id" class="form-select" required>{% for m in matieres %}<option value="{{ m.id }}">{{ m.icone }} {{ m.nom }}</option>{% endfor %}</select>
+<input type="date" name="jour" class="form-control" required>
+<div class="d-flex gap-2"><input type="time" name="debut" class="form-control" required><input type="time" name="fin" class="form-control" required></div>
+<button class="btn-p">Trouver un tuteur disponible</button></form></div></div>
+</div></div></section>
+
+<section class="stats"><div class="container"><div class="row g-3 text-center">
+<div class="col-6 col-md-3"><div class="stat-card"><b>{{ nb_tuteurs }}</b><span>tuteurs</span></div></div>
+<div class="col-6 col-md-3"><div class="stat-card"><b>{{ matieres|length }}</b><span>matières</span></div></div>
+<div class="col-6 col-md-3"><div class="stat-card"><b>{{ nb_seances }}</b><span>séances réalisées</span></div></div>
+<div class="col-6 col-md-3"><div class="stat-card"><b>{{ note_globale if note_globale else '–' }}</b><span>note moyenne</span></div></div>
+</div></div></section>
+
+<section class="section"><div class="container"><div class="text-center">
+<div class="eyebrow">Nos avantages</div><h2>Pourquoi choisir ijaTaalem ?</h2>
+<p class="sub">Une entraide organisée : les bons tuteurs, au bon moment, sans conflit d'horaires.</p></div>
+<div class="row g-3">
+<div class="col-md-6 col-lg-3"><div class="feat"><div class="ico">⚡</div><h3>Aide rapide</h3><p>Choisissez une matière et un créneau : seuls les tuteurs réellement libres sont proposés.</p></div></div>
+<div class="col-md-6 col-lg-3"><div class="feat"><div class="ico">📅</div><h3>Créneaux sans conflit</h3><p>Un tuteur ne peut pas accepter deux séances qui se chevauchent.</p></div></div>
+<div class="col-md-6 col-lg-3"><div class="feat"><div class="ico">⭐</div><h3>Avis des étudiants</h3><p>Chaque séance terminée peut être évaluée, pour choisir en confiance.</p></div></div>
+<div class="col-md-6 col-lg-3"><div class="feat"><div class="ico">🏅</div><h3>Points et badges</h3><p>Les tuteurs gagnent des points et passent de Bronze à Argent puis Or.</p></div></div>
+</div></div></section>
+
+<section class="section alt" id="matieres"><div class="container"><div class="text-center">
+<div class="eyebrow">Matières</div><h2>Explorez nos matières</h2>
+<p class="sub">Choisissez une matière pour voir les tuteurs qui l'enseignent.</p></div>
+<div class="row g-3">{% for m in matieres %}<div class="col-6 col-md-4 col-lg-3">
+<a class="subj" href="{{ url_for('tuteurs', matiere_id=m.id) }}"><div class="ico">{{ m.icone }}</div>
+<h3>{{ m.nom }}</h3><small>{{ m.tuteurs|length }} tuteur{{ 's' if m.tuteurs|length > 1 }}</small><br><span class="go">Voir les tuteurs →</span></a></div>{% endfor %}</div>
+</div></section>
+
+<section class="section" id="comment"><div class="container"><div class="text-center">
+<div class="eyebrow">En quatre étapes</div><h2>Comment ça marche</h2></div>
+<div class="row g-4 mt-1">
+<div class="col-6 col-lg-3 step"><div class="num">1</div><h3 class="h6">Choisissez</h3><p>Une matière, une date et une plage horaire.</p></div>
+<div class="col-6 col-lg-3 step"><div class="num">2</div><h3 class="h6">Demandez</h3><p>Envoyez votre demande au tuteur qui vous convient.</p></div>
+<div class="col-6 col-lg-3 step"><div class="num">3</div><h3 class="h6">Rencontrez</h3><p>Le tuteur confirme, puis la séance a lieu.</p></div>
+<div class="col-6 col-lg-3 step"><div class="num">4</div><h3 class="h6">Évaluez</h3><p>Une note de 1 à 5 fait gagner des points au tuteur.</p></div>
+</div></div></section>
+
+<section class="section alt"><div class="container"><div class="text-center">
+<div class="eyebrow">Notre équipe</div><h2>Meilleurs tuteurs</h2>
+<p class="sub">Des étudiants de l'ISI classés selon leurs points.</p></div>
+<div class="row g-3">{% for t in top %}<div class="col-md-6 col-lg-4"><div class="tcard">
+<div class="head"><div class="avatar av-{{ t.id % 6 }}">{{ t.nom[0] }}</div><div>
+<h3>{{ t.nom }} <span class="badge-lvl badge-{{ t.badge }}">{{ t.badge }}</span></h3>
+<div class="meta">{{ t.points }} pts · {% if t.note_moyenne %}<span class="stars">★</span> {{ t.note_moyenne }}{% else %}pas encore noté{% endif %}</div></div></div>
+<p class="bio">{{ t.bio }}</p>
+<div>{% for m in t.matieres %}<span class="chip">{{ m.icone }} {{ m.nom }}</span>{% endfor %}</div></div></div>{% endfor %}</div>
+<div class="text-center mt-4"><a class="btn-o" href="{{ url_for('tuteurs') }}">Voir tous les tuteurs</a></div>
+</div></section>
+
+{% if avis_recents %}<section class="section"><div class="container"><div class="text-center">
+<div class="eyebrow">Avis des étudiants</div><h2>Ce que disent nos étudiants</h2></div>
+<div class="row g-3 mt-1">{% for a in avis_recents %}<div class="col-md-4"><div class="review">
+<div class="stars">{{ '★' * a.note }}{{ '☆' * (5 - a.note) }}</div>
+<p>{{ a.commentaire }}</p>
+<div class="who"><div class="avatar av-{{ a.seance.apprenant.id % 6 }}">{{ a.seance.apprenant.nom[0] }}</div>
+<div><b>{{ a.seance.apprenant.nom }}</b><br><small>{{ a.seance.matiere.nom }}, avec {{ a.seance.tuteur.nom }}</small></div></div></div></div>{% endfor %}</div>
+</div></section>{% endif %}
+
+<section class="section pt-0"><div class="container"><div class="band">
+<h2>Prêt à demander de l'aide, ou à en offrir ?</h2>
+<p>Créez un compte gratuit : un même compte peut être apprenant et tuteur.</p>
+<a class="btn-p" href="{{ url_for('inscription') }}">Créer mon compte</a></div></div></section>
+{% endblock %}

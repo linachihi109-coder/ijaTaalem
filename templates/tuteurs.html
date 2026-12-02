@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block titre %}Tuteurs, ijaTaalem{% endblock %}
+{% block body %}
+<section class="pagehead"><div class="container">
+<h1>{% if rapide %}⚡ Résultats de l'aide rapide{% else %}Trouver un tuteur{% endif %}</h1>
+<p>{% if matiere %}Tuteurs de {{ matiere.nom }}{% else %}Tous les tuteurs de la plateforme{% endif %} : {{ liste|length }} résultat{{ 's' if liste|length > 1 }}.</p></div></section>
+<section class="pb-5"><div class="container">
+<form class="filters row g-2 align-items-end mb-4">
+<div class="col-md-3"><label>Matière</label><select name="matiere_id" class="form-select">
+<option value="">Toutes</option>{% for m in matieres %}<option value="{{ m.id }}" {{ 'selected' if matiere and matiere.id == m.id }}>{{ m.nom }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><label>Date</label><input type="date" name="jour" value="{{ request.args.get('jour','') }}" class="form-control"></div>
+<div class="col-6 col-md-2"><label>Début</label><input type="time" name="debut" value="{{ request.args.get('debut','') }}" class="form-control"></div>
+<div class="col-6 col-md-2"><label>Fin</label><input type="time" name="fin" value="{{ request.args.get('fin','') }}" class="form-control"></div>
+<div class="col-md-2"><button class="btn-p w-100">Rechercher</button></div></form>
+{% if rapide and not matiere %}<div class="alert alert-info">Choisissez une matière pour l'aide rapide.</div>{% endif %}
+<div class="row g-3">{% for t in liste %}<div class="col-md-6 col-lg-4"><div class="tcard">
+<div class="head"><div class="avatar av-{{ t.id % 6 }}">{{ t.nom[0] }}</div><div>
+<h3>{{ t.nom }} <span class="badge-lvl badge-{{ t.badge }}">{{ t.badge }}</span></h3>
+<div class="meta">{{ t.points }} pts · {% if t.note_moyenne %}<span class="stars">★</span> {{ t.note_moyenne }}{% else %}pas encore noté{% endif %}</div></div></div>
+<p class="bio">{{ t.bio }}</p>
+<div>{% for m in t.matieres %}<span class="chip">{{ m.icone }} {{ m.nom }}</span>{% endfor %}</div>
+<div>{% for d in t.disponibilites %}<span class="chip gray">{{ JOURS[d.jour_semaine][:3] }} {{ d.debut.strftime('%H:%M') }}-{{ d.fin.strftime('%H:%M') }}</span>{% endfor %}</div>
+<form method="post" action="{{ url_for('demander') }}" class="req-form">
+<input type="hidden" name="tuteur_id" value="{{ t.id }}">
+<div class="full"><select name="matiere_id" class="form-select">{% for m in t.matieres %}<option value="{{ m.id }}" {{ 'selected' if matiere and matiere.id == m.id }}>{{ m.nom }}</option>{% endfor %}</select></div>
+<input type="date" name="jour" value="{{ request.args.get('jour','') }}" class="form-control" required>
+<input type="time" name="debut" value="{{ request.args.get('debut','') }}" class="form-control" required>
+<input type="time" name="fin" value="{{ request.args.get('fin','') }}" class="form-control" required>
+<div class="full"><input name="message" class="form-control" placeholder="Votre question (ex. jointures SQL)"></div>
+<div class="full"><button class="btn-p w-100">Demander une séance</button></div></form></div></div>
+{% else %}<div class="col-12"><p class="empty">Aucun tuteur trouvé pour ces critères.</p></div>{% endfor %}</div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}{% block titre %}Mon espace, ijaTaalem{% endblock %}
+{% block body %}
+<section class="hello"><div class="container">
+<h1 class="h2">Bonjour {{ g.user.nom }} 👋</h1>
+<p class="text-muted mb-3">Retrouvez vos demandes, vos séances et votre profil de tuteur.</p>
+<div class="row g-3">
+<div class="col-4"><div class="kpi"><b>{{ g.user.points }}</b><span>points</span></div></div>
+<div class="col-4"><div class="kpi"><span class="badge-lvl badge-{{ g.user.badge }}" style="font-size:1rem;padding:.25rem .9rem">{{ g.user.badge }}</span><br><span>badge</span></div></div>
+<div class="col-4"><div class="kpi"><b>{{ g.user.note_moyenne or '–' }}</b><span>note moyenne</span></div></div>
+</div></div></section>
+
+<section class="py-4"><div class="container"><div class="row g-3">
+<div class="col-lg-6"><div class="panel"><h2>Mes demandes</h2>
+{% for s in g.user.seances_demandees|sort(attribute='jour', reverse=true) %}
+<div class="item"><div class="avatar av-{{ s.tuteur.id % 6 }}" style="width:42px;height:42px;font-size:1rem">{{ s.tuteur.nom[0] }}</div>
+<div class="info"><b>{{ s.tuteur.nom }}</b><small>{{ s.matiere.nom }} · {{ s.jour.strftime('%d/%m/%Y') }} {{ s.debut.strftime('%H:%M') }}-{{ s.fin.strftime('%H:%M') }}</small></div>
+<span class="status st-{{ s.statut }}">{{ STATUTS[s.statut] }}</span>
+<div class="act">
+{% if s.statut in ('en_attente','acceptee') %}<form method="post" action="{{ url_for('action_seance', sid=s.id, action='annuler') }}"><button class="btn-danger2">Annuler</button></form>
+{% elif s.statut == 'terminee' and not s.avis %}<form method="post" action="{{ url_for('avis', sid=s.id) }}" class="rate">
+<select name="note" class="form-select form-select-sm"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+<input name="commentaire" class="form-control form-control-sm" style="width:9rem" placeholder="Avis"><button class="btn-p btn-sm2">Noter</button></form>
+{% elif s.avis %}<span class="stars">⭐ {{ s.avis.note }}</span>{% endif %}</div></div>
+{% else %}<p class="empty">Aucune demande. <a href="{{ url_for('tuteurs') }}">Trouver un tuteur</a></p>{% endfor %}</div></div>
+
+<div class="col-lg-6"><div class="panel"><h2>Demandes reçues</h2>
+{% for s in g.user.seances_donnees|sort(attribute='jour', reverse=true) %}
+<div class="item"><div class="avatar av-{{ s.apprenant.id % 6 }}" style="width:42px;height:42px;font-size:1rem">{{ s.apprenant.nom[0] }}</div>
+<div class="info"><b>{{ s.apprenant.nom }}</b><small>{{ s.matiere.nom }} · {{ s.jour.strftime('%d/%m/%Y') }} {{ s.debut.strftime('%H:%M') }}-{{ s.fin.strftime('%H:%M') }}</small>
+{% if s.message %}<small>« {{ s.message }} »</small>{% endif %}</div>
+<span class="status st-{{ s.statut }}">{{ STATUTS[s.statut] }}</span>
+<div class="act">
+{% if s.statut == 'en_attente' %}
+<form method="post" action="{{ url_for('action_seance', sid=s.id, action='accepter') }}"><button class="btn-ok2">Accepter</button></form>
+<form method="post" action="{{ url_for('action_seance', sid=s.id, action='refuser') }}"><button class="btn-danger2">Refuser</button></form>
+{% elif s.statut == 'acceptee' %}<form method="post" action="{{ url_for('action_seance', sid=s.id, action='terminer') }}"><button class="btn-p btn-sm2">Marquer terminée</button></form>{% endif %}</div></div>
+{% else %}<p class="empty">Aucune demande reçue.</p>{% endfor %}</div></div>
+</div></div></section>
+
+<section class="pb-5"><div class="container"><div class="row g-3">
+<div class="col-lg-6"><form method="post" action="{{ url_for('profil_matieres') }}" class="panel">
+<h2>Mon profil de tuteur</h2>
+<p class="text-muted small">Cochez les matières que vous enseignez : vous apparaîtrez dans les recherches.</p>
+<div class="row">{% for m in matieres %}<div class="col-sm-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="matieres" value="{{ m.id }}" id="m{{ m.id }}" {{ 'checked' if m in g.user.matieres }}><label class="form-check-label" for="m{{ m.id }}">{{ m.icone }} {{ m.nom }}</label></div></div>{% endfor %}</div>
+<input name="bio" value="{{ g.user.bio }}" class="form-control mt-3" maxlength="200" placeholder="Courte présentation"><button class="btn-p mt-3">Enregistrer</button></form></div>
+<div class="col-lg-6"><div class="panel"><h2>Mes disponibilités hebdomadaires</h2>
+{% for d in g.user.disponibilites %}<form method="post" action="{{ url_for('supprimer_dispo', did=d.id) }}" class="dispo">
+<span class="chip">{{ JOURS[d.jour_semaine] }} {{ d.debut.strftime('%H:%M') }}-{{ d.fin.strftime('%H:%M') }}</span><button class="x" aria-label="Supprimer le créneau">✕</button></form>{% else %}<p class="empty">Aucun créneau déclaré.</p>{% endfor %}
+<form method="post" action="{{ url_for('ajouter_dispo') }}" class="d-flex gap-2 mt-3 flex-wrap">
+<select name="jour_semaine" class="form-select form-select-sm" style="width:auto">{% for j in JOURS %}<option value="{{ loop.index0 }}">{{ j }}</option>{% endfor %}</select>
+<input type="time" name="debut" class="form-control form-control-sm" style="width:auto" required><input type="time" name="fin" class="form-control form-control-sm" style="width:auto" required>
+<button class="btn-p btn-sm2">+</button></form></div></div>
+</div></div></section>
+{% endblock %}
